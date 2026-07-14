@@ -25,7 +25,7 @@ def test_total_return_loss():
 # --- cagr ---
 
 def test_cagr_known_value():
-    # 100 → 121 over 2 periods, 1 period per year → 2 years
+    # 100 -> 121 over 2 periods, 1 period per year -> 2 years
     # CAGR = (121/100)^(1/2) - 1 = 1.10 - 1 = 0.10
     assert cagr(pd.Series([100.0, 121.0]), periods_per_year=1) == pytest.approx(0.10)
 
@@ -33,13 +33,13 @@ def test_cagr_known_value():
 # --- max_drawdown ---
 
 def test_max_drawdown_basic():
-    # Peak = 120, trough = 90  →  90/120 - 1 = -0.25  →  magnitude 0.25
+    # Peak = 120, trough = 90  ->  90/120 - 1 = -0.25  ->  magnitude 0.25
     equity = pd.Series([100.0, 120.0, 90.0, 130.0])
     assert max_drawdown(equity) == pytest.approx(0.25)
 
 
 def test_max_drawdown_no_drawdown():
-    # Equity only ever rises — drawdown must be 0
+    # Equity only ever rises, drawdown must be 0
     assert max_drawdown(pd.Series([100.0, 110.0, 120.0])) == pytest.approx(0.0)
 
 
@@ -47,15 +47,15 @@ def test_max_drawdown_no_drawdown():
 
 def test_sharpe_matches_formula():
     # With periods_per_year=1, annualisation factor is sqrt(1)=1, so result is just
-    # mean/std — easy to verify by hand.
-    # returns = [0.01, 0.02, 0.01, 0.02]: mean=0.015, sample std≈0.005774
+    # mean/std, easy to verify by hand.
+    # returns = [0.01, 0.02, 0.01, 0.02]: mean=0.015, sample std~0.005774
     returns = pd.Series([0.01, 0.02, 0.01, 0.02])
     expected = (returns.mean() / returns.std()) * np.sqrt(1)
     assert sharpe(returns, periods_per_year=1) == pytest.approx(expected)
 
 
 def test_sharpe_zero_volatility_no_crash():
-    # All returns identical → std=0 → must not divide by zero
+    # All returns identical -> std=0 -> must not divide by zero
     result = sharpe(pd.Series([0.01, 0.01, 0.01]), periods_per_year=252)
     assert result == 0.0
 
@@ -71,7 +71,7 @@ def test_sortino_only_penalises_downside():
 
 
 def test_sortino_no_downside_no_crash():
-    # No losing periods → downside std undefined → must not crash
+    # No losing periods -> downside std undefined -> must not crash
     result = sortino(pd.Series([0.01, 0.02, 0.03]), periods_per_year=252)
     assert result == 0.0
 

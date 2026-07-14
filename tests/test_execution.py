@@ -45,7 +45,7 @@ def test_zero_cost_fill_has_no_commission():
 # --- round trip with costs ---
 
 def test_round_trip_with_costs_loses_money():
-    # Buy and sell at the same close price — costs must reduce equity below start
+    # Buy and sell at the same close price, costs must reduce equity below start
     handler = ExecutionHandler(commission=5.0, slippage=0.01)
     portfolio = Portfolio(initial_cash=1000.0)
     bar = make_bar(100.0)
@@ -62,9 +62,9 @@ def test_round_trip_with_costs_loses_money():
 
 def test_round_trip_exact_cost():
     # 10 shares, close=100, slippage=0, commission=5 each way
-    # buy  cost: 10 * 100 + 5 = 1005  → cash = 1000 - 1005 = -5
-    # sell proceeds: 10 * 100 - 5 = 995  → cash = -5 + 995 = 990
-    # equity at price=100: 990 + 0 shares = 990  →  lost exactly £10
+    # buy  cost: 10 * 100 + 5 = 1005  -> cash = 1000 - 1005 = -5
+    # sell proceeds: 10 * 100 - 5 = 995  -> cash = -5 + 995 = 990
+    # equity at price=100: 990 + 0 shares = 990  ->  lost exactly GBP 10
     handler = ExecutionHandler(commission=5.0, slippage=0.0)
     portfolio = Portfolio(initial_cash=1000.0)
     bar = make_bar(100.0)

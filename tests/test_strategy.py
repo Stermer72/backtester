@@ -27,10 +27,10 @@ def test_buyandhold_always_returns_one():
 
 
 def test_buyandhold_equity_curve_end_to_end():
-    # Start: £1000 cash, prices = [100, 110, 120]
-    # Bar 0: buy 10 shares at 100 → cash=0, position=10, equity=1000
-    # Bar 1: hold             → cash=0, position=10, equity=1100
-    # Bar 2: hold             → cash=0, position=10, equity=1200
+    # Start: GBP 1000 cash, prices = [100, 110, 120]
+    # Bar 0: buy 10 shares at 100 -> cash=0, position=10, equity=1000
+    # Bar 1: hold             -> cash=0, position=10, equity=1100
+    # Bar 2: hold             -> cash=0, position=10, equity=1200
     dates = ["2020-01-01", "2020-01-02", "2020-01-03"]
     closes = [100.0, 110.0, 120.0]
     df = make_df(dates, closes)
@@ -59,7 +59,7 @@ def test_buyandhold_equity_curve_end_to_end():
 # --- MeanReversion ---
 
 def test_mean_reversion_short_when_price_far_above_mean():
-    # prices=[10,10,10,10,20]: mean=12, std≈4.47, z≈1.79 > entry_z=1.0 → short
+    # prices=[10,10,10,10,20]: mean=12, std~4.47, z~1.79 > entry_z=1.0 -> short
     df = make_df(
         ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04", "2020-01-05"],
         [10.0, 10.0, 10.0, 10.0, 20.0],
@@ -69,7 +69,7 @@ def test_mean_reversion_short_when_price_far_above_mean():
 
 
 def test_mean_reversion_long_when_price_far_below_mean():
-    # prices=[10,10,10,10,0]: mean=8, std≈4.47, z≈-1.79 < -entry_z → long
+    # prices=[10,10,10,10,0]: mean=8, std~4.47, z~-1.79 < -entry_z -> long
     df = make_df(
         ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04", "2020-01-05"],
         [10.0, 10.0, 10.0, 10.0, 0.0],
@@ -85,7 +85,7 @@ def test_mean_reversion_flat_when_insufficient_data():
 
 
 def test_mean_reversion_flat_when_std_is_zero():
-    # All prices identical → std=0 → must not divide by zero
+    # All prices identical -> std=0 -> must not divide by zero
     df = make_df(
         ["2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04", "2020-01-05"],
         [10.0, 10.0, 10.0, 10.0, 10.0],

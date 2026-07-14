@@ -23,8 +23,8 @@ def make_df(dates, closes):
 # --- buy-and-hold end-to-end ---
 
 def test_buyandhold_end_to_end_no_costs():
-    # Start £1000, prices [100, 110, 120], no costs
-    # Buy 10 shares at 100 → equity: [1000, 1100, 1200]
+    # Start GBP 1000, prices [100, 110, 120], no costs
+    # Buy 10 shares at 100 -> equity: [1000, 1100, 1200]
     df = make_df(["2020-01-01", "2020-01-02", "2020-01-03"], [100.0, 110.0, 120.0])
     curve, trades = Backtest(
         DataHandler(df),
@@ -75,7 +75,7 @@ def test_no_look_ahead_bias():
 
 def test_costs_reduce_final_equity():
     # Prices rise throughout so BuyAndHold stays long the whole time.
-    # Costs are paid on the initial buy — must leave less equity than zero-cost run.
+    # Costs are paid on the initial buy, must leave less equity than zero-cost run.
     dates = [f"2020-01-{i:02d}" for i in range(1, 21)]
     closes = [100.0 + i for i in range(20)]
     df = make_df(dates, closes)
@@ -106,9 +106,9 @@ def test_ma_crossover_signal_on_known_series():
 
     signals = [strategy.on_bar(ts, h) for ts, h in DataHandler(df)]
 
-    # Bars 0–3: not enough data or short MA below long MA → flat
+    # Bars 0–3: not enough data or short MA below long MA -> flat
     assert signals[:4] == [0, 0, 0, 0]
-    # Bar 4 onward: short MA jumps above long MA → long
+    # Bar 4 onward: short MA jumps above long MA -> long
     assert signals[4] == 1
 
 
@@ -116,7 +116,7 @@ def test_ma_crossover_signal_on_known_series():
 
 def test_mean_reversion_runs_through_engine():
     # Oscillating prices give the strategy something to react to.
-    # Key assertion: the engine produces one equity value per bar — no crashes,
+    # Key assertion: the engine produces one equity value per bar, no crashes,
     # no changes to engine code required.
     dates = [f"2020-01-{i:02d}" for i in range(1, 21)]
     closes = [10.0 + (i % 3) for i in range(20)]  # cycles: 10, 11, 12, 10, 11, 12 ...
@@ -133,11 +133,11 @@ def test_mean_reversion_runs_through_engine():
     assert len(curve) == 20
 
 
-# --- look-ahead bug showcase ---
+# --- look-ahead bug demonstration ---
 #
 # BuggyDataHandler is identical to DataHandler except for one character:
-#   correct:  self._df.iloc[: i + 1]   ← history up to and including bar i
-#   buggy:    self._df.iloc[: i + 2]   ← accidentally includes bar i+1 (the future)
+#   correct:  self._df.iloc[: i + 1]   # history up to and including bar i
+#   buggy:    self._df.iloc[: i + 2]   # accidentally includes bar i+1 (the future)
 #
 # This simulates the most common look-ahead bug in backtesting code.
 
@@ -167,7 +167,7 @@ def test_look_ahead_regression_catches_buggy_handler():
 
 
 def test_buggy_handler_produces_different_equity_curve():
-    """Look-ahead bias distorts the equity curve — results are untrustworthy.
+    """Look-ahead bias distorts the equity curve, results are untrustworthy.
 
     With steadily rising prices, the buggy engine records tomorrow's (higher)
     price as today's equity, making the curve appear to reach higher values
@@ -196,7 +196,7 @@ def test_buggy_handler_produces_different_equity_curve():
         all_in_sizer,
     ).run()
 
-    # The curves must differ — look-ahead changes what the engine records per bar
+    # The curves must differ, look-ahead changes what the engine records per bar
     assert not correct_curve.equals(buggy_curve)
     # The buggy curve shows higher average equity (it records tomorrow's price today)
     assert buggy_curve.mean() > correct_curve.mean()

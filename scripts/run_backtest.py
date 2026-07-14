@@ -1,3 +1,4 @@
+import argparse
 import pathlib
 import sys
 
@@ -14,19 +15,39 @@ from backtester.metrics import cagr, max_drawdown, sharpe, sortino, total_return
 from backtester.portfolio import Portfolio
 from backtester.strategy import MovingAverageCrossover
 
-# ── configuration ──────────────────────────────────────────────────────────────
-TICKER       = "SPY"
-START        = "2018-01-01"
-END          = "2023-12-31"
-INITIAL_CASH = 10_000.0
-COMMISSION   = 5.0       # flat fee per trade
-SLIPPAGE     = 0.001     # 0.1% of close price, applied each side
-SHORT_WINDOW = 20
-LONG_WINDOW  = 50
-TRAIN_FRAC   = 0.70      # first 70% in-sample; final 30% displayed here
+# configuration: defaults reproduce the README chart; override any of them
+# from the command line, e.g.
+#   python scripts/run_backtest.py --ticker AAPL --short-window 10 --long-window 30
+parser = argparse.ArgumentParser(
+    description="Run a moving-average crossover backtest and plot the equity curve."
+)
+parser.add_argument("--ticker", default="SPY", help="ticker to download (default SPY)")
+parser.add_argument("--start", default="2018-01-01", help="start date, YYYY-MM-DD")
+parser.add_argument("--end", default="2023-12-31", help="end date, YYYY-MM-DD")
+parser.add_argument("--cash", type=float, default=10_000.0, help="initial cash")
+parser.add_argument("--commission", type=float, default=5.0, help="flat fee per trade")
+parser.add_argument("--slippage", type=float, default=0.001,
+                    help="slippage as a fraction of the close, applied each side")
+parser.add_argument("--short-window", type=int, default=20, help="short moving-average window")
+parser.add_argument("--long-window", type=int, default=50, help="long moving-average window")
+parser.add_argument("--train-frac", type=float, default=0.70,
+                    help="fraction of data reserved as in-sample; the rest is backtested")
+parser.add_argument("--no-show", action="store_true",
+                    help="save the chart to outputs/ without opening a window")
+args = parser.parse_args()
 
-# ── data ───────────────────────────────────────────────────────────────────────
-print(f"Downloading {TICKER} {START} to {END} …")
+TICKER       = args.ticker
+START        = args.start
+END          = args.end
+INITIAL_CASH = args.cash
+COMMISSION   = args.commission
+SLIPPAGE     = args.slippage
+SHORT_WINDOW = args.short_window
+LONG_WINDOW  = args.long_window
+TRAIN_FRAC   = args.train_frac
+
+# data
+print(f"Downloading {TICKER} {START} to {END} ...")
 try:
     raw = yf.download(TICKER, start=START, end=END, auto_adjust=True, progress=False)
     if raw.empty:
@@ -57,7 +78,7 @@ except Exception as exc:
 _, oos = train_test_split(raw, train_frac=TRAIN_FRAC)
 print(f"Out-of-sample: {oos.index[0].date()} to {oos.index[-1].date()} ({len(oos)} bars)\n")
 
-# ── backtest ───────────────────────────────────────────────────────────────────
+# backtest
 curve, trades = Backtest(
     DataHandler(oos),
     MovingAverageCrossover(short_window=SHORT_WINDOW, long_window=LONG_WINDOW),
@@ -66,13 +87,13 @@ curve, trades = Backtest(
     all_in_sizer,
 ).run()
 
-# ── metrics ────────────────────────────────────────────────────────────────────
+# metrics
 returns     = curve.pct_change().dropna()
 buys        = [t for t in trades if t.quantity > 0]
 sells       = [t for t in trades if t.quantity < 0]
 div = "-" * 44
 
-# ── terminal report ────────────────────────────────────────────────────────────
+# terminal report
 print("=" * 44)
 print("{:^44}".format("BACKTEST REPORT"))
 print("=" * 44)
@@ -102,7 +123,7 @@ if trades:
         print(f"  {str(t.timestamp.date()):<12} {side}  "
               f"{abs(t.quantity):>6.0f}  @ {t.price:>9.2f}   ${t.commission:.2f}")
 
-# ── equity curve plot ──────────────────────────────────────────────────────────
+# equity curve plot
 fig, ax = plt.subplots(figsize=(12, 5))
 
 ax.plot(curve.index, curve.values, color="steelblue", linewidth=1.5, label="Equity")
@@ -125,7 +146,7 @@ handles += [
 ax.legend(handles=handles)
 
 ax.set_title(
-    f"{TICKER} — MovingAverageCrossover({SHORT_WINDOW}, {LONG_WINDOW})"
+    f"{TICKER}, MovingAverageCrossover({SHORT_WINDOW}, {LONG_WINDOW})"
     f"  |  Out-of-sample  |  Sharpe {sharpe(returns, 252):.2f}",
     fontsize=12,
 )
@@ -140,4 +161,5 @@ out_dir.mkdir(exist_ok=True)
 fig.savefig(out_dir / "equity_curve.png", dpi=150)
 print(f"\nChart saved to {out_dir / 'equity_curve.png'}")
 
-plt.show()
+if not args.no_show:
+    plt.show()

@@ -4,7 +4,7 @@ from backtester.execution import Order
 
 
 def all_in_sizer(signal: int, portfolio, bar: pd.Series) -> float:
-    """Signal +1 → buy as many shares as cash allows. 0 → flat. -1 → short."""
+    """Signal +1 -> buy as many shares as cash allows. 0 -> flat. -1 -> short."""
     close = bar["Close"]
     if signal == 1:
         if portfolio.position > 0:

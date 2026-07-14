@@ -45,9 +45,9 @@ class MeanReversion(Strategy):
             return 0
         z = (close.iloc[-1] - mean) / std
         if z >= self.entry_z:
-            return -1   # price abnormally high → expect drop → short
+            return -1   # price abnormally high -> expect drop -> short
         if z <= -self.entry_z:
-            return 1    # price abnormally low → expect rise → long
+            return 1    # price abnormally low -> expect rise -> long
         if abs(z) <= self.exit_z:
-            return 0    # near mean → flat
-        return 0        # between exit_z and entry_z → flat
+            return 0    # near mean -> flat
+        return 0        # between exit_z and entry_z -> flat

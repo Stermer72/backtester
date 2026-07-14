@@ -30,7 +30,7 @@ class DataHandler:
 def train_test_split(df: pd.DataFrame, train_frac: float = 0.7):
     """Split a sorted OHLCV DataFrame into in-sample and out-of-sample portions.
 
-    Returns (train_df, test_df). The split is purely chronological — no shuffling.
+    Returns (train_df, test_df). The split is purely chronological, no shuffling.
     train_frac=0.7 means the first 70% of bars are in-sample.
     """
     split_idx = int(len(df) * train_frac)
